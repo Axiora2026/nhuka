@@ -35,7 +35,9 @@
     });
   }
 
+  const currency = document.querySelector('#transfer-currency');
   const formatAmount = (amount) => new Intl.NumberFormat(undefined, {
+    style: 'currency', currency: currency?.value || 'ZAR', currencyDisplay: 'code',
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }).format(amount);
@@ -53,6 +55,8 @@
     totalValue.textContent = formatAmount(amount + fee);
   };
   amountInput?.addEventListener('input', updateFee);
+  currency?.addEventListener('change', updateFee);
+  updateFee();
 
   const filterBranches = () => {
     const query = (search?.value || '').trim().toLocaleLowerCase();
