@@ -7,6 +7,9 @@
   const empty = document.querySelector('#no-results');
   const clear = document.querySelector('#clear-search');
   const year = document.querySelector('#year');
+  const amountInput = document.querySelector('#send-amount');
+  const feeValue = document.querySelector('#fee-value');
+  const totalValue = document.querySelector('#total-value');
 
   if (year) year.textContent = String(new Date().getFullYear());
 
@@ -31,6 +34,25 @@
       }
     });
   }
+
+  const formatAmount = (amount) => new Intl.NumberFormat(undefined, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(amount);
+
+  const updateFee = () => {
+    if (!amountInput || !feeValue || !totalValue) return;
+    const amount = Number(amountInput.value);
+    if (!Number.isFinite(amount) || amount <= 0) {
+      feeValue.textContent = '—';
+      totalValue.textContent = '—';
+      return;
+    }
+    const fee = Math.round((amount * 0.05 + Number.EPSILON) * 100) / 100;
+    feeValue.textContent = formatAmount(fee);
+    totalValue.textContent = formatAmount(amount + fee);
+  };
+  amountInput?.addEventListener('input', updateFee);
 
   const filterBranches = () => {
     const query = (search?.value || '').trim().toLocaleLowerCase();
