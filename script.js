@@ -50,7 +50,7 @@
       totalValue.textContent = '—';
       return;
     }
-    const fee = Math.round((amount * 0.05 + Number.EPSILON) * 100) / 100;
+    const fee = Math.round((amount * 0.10 + Number.EPSILON) * 100) / 100;
     feeValue.textContent = formatAmount(fee);
     totalValue.textContent = formatAmount(amount + fee);
   };
@@ -58,18 +58,23 @@
   currency?.addEventListener('change', updateFee);
   updateFee();
 
+  const toggle = document.querySelector('#branch-toggle');
+  let expanded = false;
   const filterBranches = () => {
     const query = (search?.value || '').trim().toLocaleLowerCase();
     let visible = 0;
     cards.forEach((card) => {
       const matches = !query || card.dataset.search.includes(query);
-      card.hidden = !matches;
+      card.hidden = !matches || (!query && !expanded && visible >= 4);
       if (matches) visible += 1;
     });
-    if (count) count.textContent = `${visible} ${visible === 1 ? 'LOCATION' : 'LOCATIONS'}`;
+    if (toggle) { toggle.hidden = !!query || cards.length <= 4; toggle.setAttribute('aria-expanded', String(expanded)); toggle.textContent = expanded ? 'Show fewer branches ▴' : `View all ${cards.length} branches ▾`; }
+    if (count) count.textContent = `${!query && !expanded ? Math.min(4, visible) + ' OF ' + visible : visible} ${visible === 1 ? 'LOCATION' : 'LOCATIONS'}`;
     if (empty) empty.hidden = visible !== 0;
   };
 
+  toggle?.addEventListener('click', () => { expanded = !expanded; filterBranches(); });
+  filterBranches();
   search?.addEventListener('input', filterBranches);
   clear?.addEventListener('click', () => {
     search.value = '';
